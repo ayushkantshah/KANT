@@ -1,0 +1,59 @@
+#!/bin/bash
+# Run only in a private copy. Every Shell uses Mutter's native headless backend.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .dev
+exec 9>.dev/qa.lock
+flock -n 9 || { echo 'Another QA run is active'; exit 1; }
+run=$(mktemp -d .dev/qa-XXXXXX)
+echo "Results in $PWD/$run"
+cp -R scripts bin data extension tests "$run/"
+cd "$run"
+export KANT_HEADLESS=1
+unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET DBUS_SESSION_BUS_ADDRESS
+failed=0
+run_case() {
+    local name=$1
+    shift
+    if (( $# == 0 )); then exit 2; fi
+    if (( ${#cases[@]} )) && [[ " ${cases[*]} " != *" $name "* ]]; then return; fi
+    echo "$(date -Is) starting $name"
+    if ! awk '/^MemAvailable:/{exit ($2 < 1258291)}' /proc/meminfo; then
+        echo 'Low memory, stopping QA' >&2
+        exit 1
+    fi
+    if nice -n 10 "$@" >"$name.log" 2>&1; then
+        echo "PASS $name" | tee -a results
+    else
+        tail -15 "$name.log"
+        echo "FAIL $name" | tee -a results
+        failed=1
+    fi
+}
+cases=("$@")
+run_case validate ./scripts/validate
+run_case staging ./scripts/stage
+run_case recovery ./scripts/test-recovery
+run_case model ./scripts/test --model
+glib-compile-schemas --strict extension/schemas
+run_case material gjs -m tests/material.js
+run_case icons ./scripts/performance icons
+run_case matrix env GSETTINGS_BACKEND=memory GSETTINGS_SCHEMA_DIR="$PWD/extension/schemas" gjs -m tests/matrix.js
+run_case lifecycle env KANT_LIFECYCLE=1 KANT_DUAL=1 ./scripts/dev --test
+run_case smoke ./scripts/dev --test
+run_case dock ./scripts/test --dock
+run_case motion env KANT_MOTION_ONLY=1 ./scripts/dev --test
+run_case integration ./scripts/test --integration
+run_case folders ./scripts/test --folders
+run_case search ./scripts/test --search
+run_case drag ./scripts/test --drag
+run_case preferences ./scripts/performance preferences
+for group in cycles navigation editing; do
+    run_case "$group" env KANT_ENDURANCE=1 ./scripts/performance "$group"
+done
+run_case capture ./scripts/performance capture
+run_case samples ./scripts/performance samples
+run_case mixed ./scripts/performance mixed
+test -s results || exit 2
+exit "$failed"

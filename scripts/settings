@@ -1,0 +1,30 @@
+#!/bin/bash
+# Resolve only the private, currently running interactive devkit.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+shopt -s nullglob
+sessions=(.dev/tmp*/interactive)
+if (( ${#sessions[@]} != 1 )); then
+    echo "Start exactly one interactive ./scripts/dev session first." >&2
+    exit 1
+fi
+base="$PWD/${sessions[0]%/*}"
+if [[ ${1:-} == stop ]]; then
+    touch "$base/stop"
+    exit
+fi
+export XDG_CONFIG_HOME="$base/config_home" GSETTINGS_BACKEND=keyfile
+schema=org.gnome.shell.extensions.kant
+tool=(gsettings --schemadir "$PWD/extension/schemas")
+case $# in
+    0) exec "${tool[@]}" list-recursively "$schema" ;;
+    1) exec "${tool[@]}" get "$schema" "$1" ;;
+    2)
+        if [[ $1 == reset ]]; then exec "${tool[@]}" reset "$schema" "$2"; fi
+        if [[ $1 == tint-color && ! $2 =~ ^#[[:xdigit:]]{6}$ ]]; then
+            echo "Expected #RRGGBB" >&2
+            exit 2
+        fi
+        exec "${tool[@]}" set "$schema" "$1" "$2" ;;
+    *) echo 'Usage: ./scripts/settings [KEY [VALUE]] | stop' >&2; exit 2 ;;
+esac

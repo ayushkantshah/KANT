@@ -1,0 +1,18 @@
+#!/bin/bash
+# Optional visible manual checks only. Never called by the background suite.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .dev
+exec 9>.dev/qa.lock
+flock -n 9 || { echo 'Another QA run is active'; exit 1; }
+unset KANT_HEADLESS KANT_DUAL KANT_DEV_SESSION
+if [[ ${1:-} == --zip ]]; then
+    (cd dist && sha256sum -c kant@local.shell-extension.zip.sha256)
+    exec ./scripts/dev --zip
+fi
+run=$(mktemp -d .dev/manual-XXXXXX)
+cp -R bin scripts data extension "$run/"
+echo "Disposable manual profile in $PWD/$run"
+cd "$run"
+exec ./scripts/dev

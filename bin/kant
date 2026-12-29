@@ -1,0 +1,57 @@
+#!/bin/bash
+# Development build. Never fall back to the caller's session bus.
+set -eu
+usage() { echo 'Usage: kant {open|close|toggle|status|prefs|preferences|--help|--version}'; }
+fail() { echo "KANT: $*" >&2; exit 3; }
+[[ $# == 1 ]] || { usage >&2; exit 2; }
+case $1 in
+    open) method=Open ;;
+    close) method=Close ;;
+    toggle) method=Toggle ;;
+    prefs|preferences) method=Preferences ;;
+    status) method=GetState ;;
+    --version) echo 'KANT 1.0.0'; exit ;;
+    --help) usage; exit ;;
+    *) usage >&2; exit 2 ;;
+esac
+cd -P "$(dirname "$(readlink -f "$0")")/../.dev" || fail 'Start ./scripts/dev first.'
+shopt -s nullglob
+if [[ -n ${KANT_DEV_SESSION:-} ]]; then
+    sessions=(tmp*/bus)
+    target=
+    for f in "${sessions[@]}"; do
+        [[ $PWD/${f%/*} == "$KANT_DEV_SESSION" ]] && target=$f
+    done
+    [[ $target ]] || fail 'Nested bus unavailable.'
+else
+    sessions=(tmp*/interactive)
+    (( ${#sessions[@]} == 1 )) || fail 'Start exactly one interactive ./scripts/dev session.'
+    target=${sessions[0]%/*}/bus
+fi
+[[ -O $target && -f $target && ! -L $target ]] && read -r address < "$target" || fail 'Nested bus unavailable.'
+[[ $address == unix:* && $address != *';'* ]] || fail 'Unexpected bus address.'
+id=io.github.kant.Launcher
+call=(gdbus call --address "$address" --timeout 3)
+owner() {
+    "${call[@]}" --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+        --method org.freedesktop.DBus.GetNameOwner "$1"
+}
+shell=$(owner org.gnome.Shell) || fail 'Nested Shell unavailable.'
+service=$(owner "$id" 2>/dev/null) || fail 'Disabled or unavailable in the nested session.'
+[[ $service == "$shell" ]] || fail 'Another service owns the KANT name.'
+if [[ $method == Preferences ]]; then
+    export DBUS_SESSION_BUS_ADDRESS="$address"
+    "$PWD/../bin/kant" close || fail 'Could not close launcher.'
+    if gdbus call --address "$address" --dest io.github.kant.Preferences --object-path /io/github/kant/Preferences \
+        --method io.github.kant.Preferences.Present >/dev/null 2>&1; then exit; fi
+    exec gnome-extensions prefs kant@local
+fi
+reply=$("${call[@]}" --dest "${shell:2:-3}" --object-path /io/github/kant/Launcher \
+    --method "$id.$method") || fail 'Activation service unavailable.'
+if [[ $method == GetState ]]; then
+    state=${reply:2:-3}
+    printf 'KANT: Enabled\nLauncher: %s\n' "${state^}"
+elif [[ $reply != '(true,)' ]]; then
+    echo 'KANT: Request declined in current Shell state.' >&2
+    exit 4
+fi

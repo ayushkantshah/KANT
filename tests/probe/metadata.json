@@ -1,0 +1,6 @@
+{
+  "uuid": "kant-test@local",
+  "name": "KANT nested smoke test",
+  "description": "Exercise KANT only in the test session.",
+  "shell-version": ["50"]
+}

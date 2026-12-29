@@ -1,0 +1,65 @@
+#!/usr/bin/python3
+"""Build the standalone Shell ZIP from runtime files only."""
+import hashlib
+import json
+import re
+from pathlib import Path
+import subprocess
+import tempfile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+root = Path(__file__).resolve().parents[1]
+src = root / 'extension'
+meta = json.loads((src / 'metadata.json').read_text())
+if meta['uuid'] != 'kant@local' or meta['shell-version'] != ['50']:
+    raise SystemExit('Expected kant@local for GNOME Shell 50')
+version = meta['version-name']
+if (type(meta['version']) is not int or meta['version'] < 1 or
+        not re.fullmatch(r'[0-9]+[.][0-9]+[.][0-9]+', version)):
+    raise SystemExit('Expected a positive revision and a three-part KANT version')
+subprocess.run([root / 'scripts/validate'], check=True)
+guide = (root / 'docs/INSTALL.txt').read_bytes()
+if (guide.splitlines()[0].decode() != 'KANT ' + version or
+        subprocess.check_output([root / 'bin/kant', '--version'], text=True).strip() != 'KANT ' + version):
+    raise SystemExit('Version mismatch in metadata, CLI or installation guide')
+files = ['extension.js', 'prefs.js', 'metadata.json', 'stylesheet.css',
+         'schemas/' + meta['settings-schema'] + '.gschema.xml',
+         'icons/kant-symbolic.svg', 'icons/io.github.kant.Launcher.svg']
+# Only ship modules reachable from the two GNOME entry points.
+pending = [src / 'extension.js', src / 'prefs.js']
+while pending:
+    module = pending.pop()
+    if module.resolve() != module or not module.is_relative_to(src):
+        raise SystemExit(f'Unexpected import path: {module}')
+    for spec in re.findall(r'''(?:from|import)\s*['"](\.[^'"]+)['"]''', module.read_text()):
+        dependency = module.parent / spec
+        name = dependency.resolve().relative_to(src).as_posix()
+        if not name.startswith('src/') or not name.endswith('.js') or dependency.is_symlink():
+            raise SystemExit(f'Unexpected import: {spec}')
+        if name not in files:
+            files.append(name)
+            pending.append(src / name)
+out = root / 'dist'
+out.mkdir(exist_ok=True)
+target = out / (meta['uuid'] + '.shell-extension.zip')
+with tempfile.TemporaryDirectory(dir=out) as temp:
+    archive = Path(temp) / target.name
+    with ZipFile(archive, 'w') as bundle:
+        for name in sorted(files):
+            path = src / name
+            if path.resolve() != path or not path.is_file() or any(part.startswith('.') for part in Path(name).parts):
+                raise SystemExit(f'Unexpected source {path}')
+            entry = ZipInfo(name)
+            entry.external_attr = 0o100644 << 16
+            bundle.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
+    with ZipFile(archive) as bundle:
+        if bundle.testzip() or set(bundle.namelist()) != set(files):
+            raise SystemExit('Invalid ZIP')
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    checksum = archive.with_suffix('.zip.sha256')
+    checksum.write_text(f'{digest}  {target.name}\n')
+    instructions = Path(temp) / 'INSTALL.txt'
+    instructions.write_bytes(guide)
+    for item in (archive, checksum, instructions):
+        item.replace(out / item.name)
+print(f'{target} ({target.stat().st_size} bytes, {len(files)} files)\nSHA256 {digest}')

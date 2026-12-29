@@ -1,0 +1,82 @@
+#!/usr/bin/python3
+"""Assemble a local, uninstalled runtime tree and a reproducible tar.xz estimate."""
+from pathlib import Path
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+dev = root / '.dev'
+dev.mkdir(mode=0o700, exist_ok=True)
+out = Path(tempfile.mkdtemp(prefix='stage-', dir=dev))
+usr = out / 'usr'
+src = root / 'extension'
+ext = usr / 'share/gnome-shell/extensions/kant@local'
+icons = usr / 'share/icons/hicolor'
+
+
+def copy(source, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, destination)
+    destination.chmod(0o644)
+
+
+# Follow only the two entry points and their relative ES imports.
+seen = set()
+def module(path):
+    path = path.resolve()
+    if path in seen:
+        return
+    seen.add(path)
+    copy(path, ext / path.relative_to(src))
+    for spec in re.findall(r"""(?:from|import)\s*['"](\.[^'"]+)['"]""", path.read_text()):
+        module(path.parent / spec)
+
+
+for entry in ('extension.js', 'prefs.js'):
+    module(src / entry)
+for name in ('metadata.json', 'stylesheet.css'):
+    copy(src / name, ext / name)
+schema = json.loads((src / 'metadata.json').read_text())['settings-schema']
+name = 'schemas/' + schema + '.gschema.xml'
+copy(src / name, ext / name)
+subprocess.run(['glib-compile-schemas', '--strict', ext / 'schemas'], check=True)
+(ext / 'schemas/gschemas.compiled').chmod(0o644)
+for name, kind in [('kant-symbolic.svg','symbolic'), ('io.github.kant.Launcher.svg','scalable')]:
+    copy(src / 'icons' / name, ext / 'icons' / name)
+    copy(src / 'icons' / name, icons / kind / 'apps' / name)
+desktop = 'io.github.kant.Launcher.desktop'
+copy(root / 'data' / desktop, usr / 'share/applications' / desktop)
+
+# The checked-out CLI always requires a private devkit. Only the staged
+# launcher selects its calling session, retaining the Shell owner check.
+cli = (root / 'bin/kant').read_text()
+prefix, selector = cli.split('cd -P ', 1)
+_, commands = selector.split('id=io.github.kant.Launcher\n', 1)
+prefix = prefix.replace('# Development build. Never fall back to the caller\'s session bus.\n', '')
+body = prefix + """address=${DBUS_SESSION_BUS_ADDRESS:?Session bus required}
+id=io.github.kant.Launcher
+""" + commands.replace('$PWD/../bin/kant', '$0')
+if '.dev' in body or 'KANT_DEV_SESSION' in body or 'owner org.gnome.Shell' not in body:
+    raise ValueError('Unexpected CLI layout')
+binfile = usr / 'bin/kant'
+binfile.parent.mkdir()
+binfile.write_text(body)
+binfile.chmod(0o755)
+subprocess.run(['bash', '-n', binfile], check=True)
+for directory in usr.rglob('*'):
+    if directory.is_dir():
+        directory.chmod(0o755)
+usr.chmod(0o755)
+archive = out.with_suffix('.tar.xz')
+subprocess.run(['tar', '--sort=name', '--mtime=@0', '--owner=0', '--group=0',
+                '--numeric-owner', '-cJf', archive, '-C', out, 'usr'], check=True)
+files = [p for p in usr.rglob('*') if p.is_file()]
+print(json.dumps(dict(stage=str(out), archive=str(archive), files=len(files), modules=len(seen),
+                      source=sum(p.stat().st_size for p in files if p.suffix in ('.js','.css') or p == binfile),
+                      assets=sum(p.stat().st_size for p in files if p.suffix in ('.svg','.desktop')),
+                      payload=sum(p.stat().st_size for p in files),
+                      allocated=sum(p.stat().st_blocks * 512 for p in [out, *out.rglob('*')]),
+                      compressed=archive.stat().st_size)))

@@ -1,0 +1,64 @@
+.kant-tile {
+    color: #fafafa;
+    border-radius: 18px;
+    border: 2px solid transparent;
+}
+.kant-tile.kant-focus:focus { border-color: rgba(190,222,255,0.86); }
+.kant-caption { text-shadow: 0 1px 3px rgba(0,0,0,0.78); color: #ffffff; text-align: center; }
+.kant-dot { background-color: white; border-radius: 20px; }
+.kant-page:hover .kant-dot { background-color: #c0dfff; }
+
+.kant-preview {
+    background-color: rgba(224,232,248,0.23);
+    border: 1px solid rgba(255,255,255,0.25);
+}
+.kant-dim { background-color: rgba(7,9,18,0.58); }
+.kant-folder {
+    border-radius: 32px;
+    background-color: rgba(35,39,53,0.90);
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.32);
+}
+.kant-folder-name { font-size: 1.36em; font-weight: 600; color: white; text-align: center; }
+.kant-dialog-cover { background-color: rgba(6,8,17,0.48); }
+.kant-menu {
+    background-color: rgba(34,37,49,0.99);
+    color: white;
+    border-radius: 18px;
+    padding: 12px;
+    spacing: 6px;
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.38);
+}
+.kant-heading { font-weight: bold; padding: 6px 10px; }
+.kant-action { padding: 8px 10px; border-radius: 9px; border: 2px solid transparent; text-align: left; }
+.kant-action:hover { background-color: rgba(255,255,255,0.12); }
+.kant-action:focus, .kant-action:active { border-color: #a7ceff; }
+.kant-primary { background-color: #365d9c; }
+.kant-actions { spacing: 8px; }
+.kant-entry { padding: 6px 12px; color: white; background-color: #181b25; border: 2px solid #90bbff; border-radius: 10px; }
+.kant-entry:error { border-color: #ff847a; }
+
+.kant-insertion, .kant-target {
+    background-color: rgba(120,180,245,0.30);
+    border: 2px solid #b0daff;
+    border-radius: 18px;
+}
+.kant-edge { background-color: rgba(159,206,255,0.16); border-radius: 24px; }
+.kant-move-help { background-color: rgba(17,22,34,0.95); color: white; padding: 9px 14px; border-radius: 12px; }
+
+.kant-search {
+    font-size: 14px;
+    padding: 0 12px;
+    spacing: 8px;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.20);
+    box-shadow: 0 1px 5px rgba(0,0,0,0.17);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.80);
+}
+.kant-search:focus { border-color: rgba(204,229,255,0.68); }
+.kant-search .hint-text { color: rgba(255,255,255,0.72); }
+.kant-clear { padding: 4px; }
+.kant-match { border-color: #bddfff; background-color: rgba(150,197,255,0.14); }
+.kant-tile.kant-hover:hover { background-color: rgba(255,255,255,0.09); }
+.kant-tile.kant-select:focus { background-color: rgba(160,200,255,0.13); }

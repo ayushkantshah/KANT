@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+root=$(cd "$(dirname "$0")/.." && pwd)
+shopt -s nullglob
+sessions=("$root"/.dev/tmp*/interactive)
+if [[ ${1:-} != export && ${#sessions[@]} -gt 0 ]]; then
+    echo "Stop the devkit with ./scripts/settings stop before changing the layout." >&2
+    exit 1
+fi
+case "${1:-}" in
+    export|import) [[ $# == 2 ]] || { echo 'Supply a JSON path.' >&2; exit 2; } ;;
+    reset|restore|reset-keep-folders) [[ $# == 1 ]] || exit 2 ;;
+    *) echo 'Usage: scripts/layout export FILE | import FILE | restore | reset | reset-keep-folders'; exit 2 ;;
+esac
+if [[ $1 != export ]]; then
+    read -r -p "Replace the KANT development layout ($1)? Type YES to continue: " answer
+    [[ $answer == YES ]] || exit 1
+fi
+export XDG_CONFIG_HOME="$root/.dev/config"
+exec gjs -m "$root/scripts/layout.js" "$@"

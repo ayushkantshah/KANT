@@ -1,0 +1,74 @@
+KANT 1.0.0
+Native application launcher for GNOME Shell 50
+
+The ZIP installs the KANT extension for your user account. The extension
+runs inside GNOME Shell. It needs no separate launcher process. This
+release was tested on Ubuntu 26.04.1 LTS with GNOME Shell 50.1 on Wayland.
+
+Before installing
+-----------------
+Save the ZIP and its .sha256 file together. Open a terminal in that folder.
+Run these commands without sudo.
+
+    gnome-shell --version
+    sha256sum -c kant@local.shell-extension.zip.sha256
+
+Continue only if your GNOME Shell major version is 50 and the checksum
+reports OK. Keep the ZIP intact. If KANT is installed, see Update below.
+
+Install
+-------
+    gnome-extensions install ./kant@local.shell-extension.zip
+
+Save your work, log out of GNOME and log back in. Open Extensions and
+enable KANT, or run the following command.
+
+    gnome-extensions enable kant@local
+
+Using KANT
+----------
+Click the nine-square panel icon or press Super+Alt+Space. Type to search,
+use the arrow keys and Enter to open an app, or press Escape to go back.
+Drag an app over another, pause for the folder preview and drop to group
+them. KANT follows GNOME's list of visible applications as it changes.
+
+Right-click the panel icon and choose KANT Preferences. You can also run
+
+    gnome-extensions prefs kant@local
+
+Under Appearance > Application icons, choose Frosted (default) or Original.
+Show Name controls the names beneath app and folder icons. Names stay
+still when the icons zoom. The title inside an open folder has a separate
+setting under Layout. If another shortcut uses Super+Alt+Space, choose a
+different one under Input. The standalone ZIP includes the panel button
+and no separate Dock application.
+
+Update
+------
+In KANT Preferences, open Data and choose Export complete configuration.
+Save the backup outside the extension directory. Verify the new ZIP as
+above, then run
+
+    gnome-extensions install --force ./kant@local.shell-extension.zip
+
+Log out and back in. Enable KANT if needed. Your saved preferences take
+priority over the new defaults. Use Data > Import configuration to
+restore a backup if necessary.
+
+Remove
+------
+    gnome-extensions disable kant@local
+    gnome-extensions uninstall kant@local
+
+User settings and saved layouts may remain after removal.
+
+Troubleshooting
+---------------
+If the panel icon is missing, check that user extensions are enabled in
+Extensions. Check the extension's status and version with
+
+    gnome-extensions info kant@local
+
+If the extension is active, open its preferences using the command above
+and check the panel button setting under General. For a problem report,
+include your GNOME Shell version, KANT version and steps to reproduce it.

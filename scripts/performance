@@ -1,0 +1,58 @@
+#!/bin/bash
+# One private copy per benchmark. No test replaces a working-tree entry point.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/.."
+mkdir -p .dev
+run=$(mktemp -d .dev/perf-XXXXXX)
+echo "KANT measurements in $PWD/$run"
+cp -R bin data extension scripts tests "$run/"
+cd "$run"
+cp tests/performance.js tests/probe/extension.js
+
+probe() {
+    local log=$1
+    shift
+    echo "Starting $log"
+    env "$@" ./scripts/dev --test >"$log.log" 2>&1 || {
+        tail -25 "$log.log" >&2
+        return 1
+    }
+    grep -q '^\[KANT\] PASS' "$log.log"
+}
+
+case ${1:-samples} in
+    samples)
+        for n in 1 2 3 4 5; do
+            idle=3000
+            if (( n == 5 )); then idle=60000; fi
+            probe "sample$n" KANT_IDLE_MS="$idle"
+        done
+        python3 tests/performance.py . >data.json
+        ;;
+    mixed)
+        probe mixed KANT_MIXED_IDLE=1
+        ;;
+    cycles|navigation|editing|defer|evict)
+        probe "$1" KANT_STRESS="$1"
+        ;;
+    preferences)
+        ./scripts/dev >desktop.log 2>&1 &
+        pid=$!
+        trap './scripts/settings stop; wait "$pid"' EXIT
+        sleep 8
+        ./scripts/test-preferences >gtk.log 2>&1
+        ./scripts/test-preferences --shared >shared.log 2>&1
+        GTK_THEME=HighContrast ./scripts/test-preferences >contrast.log 2>&1
+        /usr/bin/python3 tests/preferences-cycles.py 50 >prefs.log 2>&1
+        ;;
+    capture|icons)
+        cp "tests/$1.js" tests/probe/extension.js
+        probe "$1"
+        ;;
+    *)
+        echo 'Expected samples, mixed, cycles, navigation, editing, defer, evict, preferences, icons or capture' >&2
+        exit 2
+        ;;
+esac
+echo "Finished in $PWD"

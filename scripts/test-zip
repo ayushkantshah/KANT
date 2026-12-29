@@ -1,0 +1,26 @@
+#!/bin/bash
+# Test the precise ZIP, never the linked development extension.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .dev
+exec 9>.dev/qa.lock
+flock -n 9 || { echo "Another QA session is running" >&2; exit 1; }
+case ${1:-} in
+    '') export KANT_HEADLESS=1 ;;
+    --visible) unset KANT_HEADLESS ;;
+    *) echo 'Usage: ./scripts/test-zip [--visible]' >&2; exit 2 ;;
+esac
+(cd dist && sha256sum -c kant@local.shell-extension.zip.sha256)
+KANT_ZIP_EVIDENCE=$(mktemp -d "$PWD/.dev/zip-test-XXXXXX")
+export KANT_ZIP_EVIDENCE
+echo "Evidence: $KANT_ZIP_EVIDENCE"
+./scripts/dev --test-zip >"$KANT_ZIP_EVIDENCE/session.log" 2>&1 || {
+    tail -35 "$KANT_ZIP_EVIDENCE/session.log"
+    exit 1
+}
+grep -E '^\[KANT\] PASS|\[ZIP\]' "$KANT_ZIP_EVIDENCE/session.log"
+grep -q '^\[KANT\] PASS' "$KANT_ZIP_EVIDENCE/session.log"
+if grep -E 'JS ERROR|Gjs-CRITICAL|Clutter-(WARNING|CRITICAL)|Gtk-CRITICAL' "$KANT_ZIP_EVIDENCE/session.log"; then
+    exit 1
+fi

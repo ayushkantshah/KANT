@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+shopt -s nullglob
+sessions=(.dev/tmp*/interactive)
+(( ${#sessions[@]} == 1 )) || { echo "Start a devkit first." >&2; exit 1; }
+base=$PWD/${sessions[0]%/*}
+sockets=("$base"/run-*/wayland-0)
+(( ${#sockets[@]} == 1 )) && [[ -S ${sockets[0]} ]] || exit 1
+export XDG_RUNTIME_DIR=${sockets[0]%/*} WAYLAND_DISPLAY=wayland-0 GDK_BACKEND=wayland
+export XDG_DATA_HOME="$base/data_home" XDG_CACHE_HOME="$base/cache_home"
+export DBUS_SESSION_BUS_ADDRESS=$(cat "$base/bus")
+export GSETTINGS_BACKEND=memory GSETTINGS_SCHEMA_DIR="$PWD/extension/schemas"
+export XDG_CONFIG_HOME=$(mktemp -d "$base/ui-test-XXXX")
+export PATH="$PWD/bin:$PATH"
+unset KANT_DEV_SESSION
+glib-compile-schemas --strict extension/schemas
+if [[ ${1:-} == --shared ]]; then
+    export GSETTINGS_BACKEND=keyfile XDG_CONFIG_HOME="$base/config_home"
+    exec gjs -m tests/preferences-shared.js
+fi
+gjs -m tests/preferences.js

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=KANT
+GenericName=Application Launcher
+Comment=Browse and organise installed applications
+Icon=io.github.kant.Launcher
+Exec=kant toggle
+Terminal=false
+StartupNotify=false
+Categories=Utility;
+Keywords=Launcher;Applications;Grid;Folders;

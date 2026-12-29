@@ -1,0 +1,56 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [[ ${1:-} == --dock ]]; then
+    mkdir -p .dev
+    KANT_DOCK_RUN=1 ./scripts/dev --test | tee .dev/dock.log
+elif [[ ${1:-} == --integration ]]; then
+    mkdir -p .dev
+    desktop-file-validate data/*.desktop
+    KANT_INTEGRATION_RUN=1 ./scripts/dev --test | tee .dev/integration.log
+    if grep -Eq 'Gjs-CRITICAL|JS ERROR|Clutter-(WARNING|CRITICAL)|St-CRITICAL' .dev/integration.log; then
+        echo "Check .dev/integration.log for Shell actor or JavaScript errors." >&2
+        exit 1
+    fi
+elif [[ ${1:-} == --search ]]; then
+    mkdir -p .dev
+    gjs -m tests/search.js | tee .dev/search-unit.log
+    KANT_SEARCH_RUN=1 ./scripts/dev --test | tee .dev/search-shell.log
+    if grep -Eq 'Gjs-CRITICAL|JS ERROR|Clutter-(WARNING|CRITICAL)|St-CRITICAL' .dev/search-shell.log; then
+        echo "Check .dev/search-shell.log for Shell actor or JavaScript errors." >&2
+        exit 1
+    fi
+elif [[ ${1:-} == --model ]]; then
+    mkdir -p .dev
+    python3 - <<'TEST'
+import os, subprocess, tempfile, pathlib
+with tempfile.TemporaryDirectory(prefix="model-", dir=".dev") as temp:
+    root = pathlib.Path(temp).resolve()
+    env = dict(os.environ, XDG_CONFIG_HOME=str(root))
+    def run(*args, success=True):
+        result = subprocess.run(["gjs", "-m", *args], env=env, stderr=None if success else subprocess.PIPE)
+        assert (result.returncode == 0) == success, args
+    run("tests/model.js")
+    layout = root / "kant/folders.json"
+    initial = layout.read_bytes()
+    run("scripts/layout.js", "export", root / "saved.json")
+    run("scripts/layout.js", "reset-keep-folders")
+    run("scripts/layout.js", "reset")
+    run("scripts/layout.js", "restore")
+    run("scripts/layout.js", "import", root / "saved.json")
+    assert layout.read_bytes() == initial
+    run("scripts/layout.js", "import", "extension/metadata.json", success=False)
+    assert layout.read_bytes() == initial
+    print("PASS: export, reset, restore, import and invalid import rejection")
+TEST
+elif [[ ${1:-} == --drag ]]; then
+    mkdir -p .dev
+    KANT_DRAG_RUN=seed ./scripts/dev --test | tee .dev/drag-seed.log
+    KANT_DRAG_RUN=verify ./scripts/dev --test | tee .dev/drag-verify.log
+elif [[ ${1:-} == --folders ]]; then
+    mkdir -p .dev
+    KANT_FOLDER_RUN=seed ./scripts/dev --test | tee .dev/folders-seed.log
+    KANT_FOLDER_RUN=verify ./scripts/dev --test | tee .dev/folders-verify.log
+else
+    exec ./scripts/dev --test
+fi

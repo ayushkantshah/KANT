@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+shopt -s nullglob
+sessions=(.dev/tmp*/interactive)
+(( ${#sessions[@]} == 1 )) || { echo 'Start one interactive devkit.' >&2; exit 3; }
+base=${sessions[0]%/*}
+read -r address < "$base/bus"
+[[ $address == unix:* && $address != *';'* ]] || exit 3
+case ${1:-open} in
+    restart|close)
+        gdbus call --address "$address" --dest io.github.kant.Preferences \
+            --object-path /io/github/kant/Preferences --method io.github.kant.Preferences.Close
+        if [[ $1 == close ]]; then exit; fi
+        sleep 3 ;;
+    open) ;;
+    *) echo 'Usage: ./scripts/preferences [open|close|restart]' >&2; exit 2 ;;
+esac
+exec ./bin/kant prefs

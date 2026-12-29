@@ -1,0 +1,18 @@
+#!/bin/bash
+# Offline and interactive commands use the same private keyfile.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+export GSETTINGS_BACKEND=keyfile XDG_CONFIG_HOME="$PWD/.dev/config"
+export GSETTINGS_SCHEMA_DIR="$PWD/extension/schemas"
+mkdir -p "$XDG_CONFIG_HOME"
+glib-compile-schemas --strict "$GSETTINGS_SCHEMA_DIR"
+case "${1:-}" in
+    export) [[ $# == 3 ]] || exit 2 ;;
+    restore|recover)
+        if [[ $1 == restore && $# != 2 ]]; then exit 2; fi
+        read -r -p 'Replace included preferences or layout? Type YES to continue: ' answer
+        [[ $answer == YES ]] || exit 1 ;;
+    *) echo 'Usage: ./scripts/config export {appearance|preferences|layout|complete} FILE | restore FILE | recover' >&2; exit 2 ;;
+esac
+exec gjs -m scripts/config.js "$@"

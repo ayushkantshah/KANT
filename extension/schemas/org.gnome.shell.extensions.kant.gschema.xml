@@ -1,0 +1,147 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.kant" path="/org/gnome/shell/extensions/kant/">
+    <key name="blur-enabled" type="b"><default>true</default></key>
+    <key name="blur-mode" type="s">
+      <choices><choice value="auto"/><choice value="cached"/><choice value="live"/><choice value="wallpaper"/></choices>
+      <default>'auto'</default>
+    </key>
+    <key name="snapshot-scale" type="s">
+      <choices><choice value="half"/><choice value="native"/></choices>
+      <default>'half'</default>
+    </key>
+    <key name="blur-radius" type="i"><range min="0" max="100"/><default>32</default></key>
+    <key name="brightness" type="d"><range min="0.1" max="1"/><default>0.85</default></key>
+    <key name="tint-color" type="s"><default>'#000000'</default></key>
+    <key name="tint-opacity" type="d"><range min="0" max="1"/><default>0.15</default></key>
+    <key name="performance-profile" type="s">
+      <choices><choice value="efficiency"/><choice value="balanced"/><choice value="quality"/><choice value="adaptive"/></choices>
+      <default>'adaptive'</default>
+    </key>
+    <key name="adaptive-enabled" type="b"><default>true</default></key>
+    <key name="animations-enabled" type="b"><default>true</default></key>
+    <key name="animation-speed" type="d"><range min="0.25" max="4"/><default>1.0</default></key>
+    <key name="opening-scale" type="d"><range min="1" max="1.5"/><default>1.12</default></key>
+    <key name="closing-scale" type="d"><range min="1" max="1.5"/><default>1.12</default></key>
+    <key name="hover-scale" type="d"><range min="1" max="1.3"/><default>1.06</default></key>
+    <key name="press-scale" type="d"><range min="0.7" max="1"/><default>0.94</default></key>
+    <key name="opening-duration" type="i"><range min="0" max="1500"/><default>250</default></key>
+    <key name="closing-duration" type="i"><range min="0" max="1500"/><default>200</default></key>
+    <key name="hover-duration" type="i"><range min="0" max="1500"/><default>120</default></key>
+    <key name="press-duration" type="i"><range min="0" max="1500"/><default>80</default></key>
+    <key name="return-duration" type="i"><range min="0" max="1500"/><default>150</default></key>
+    <key name="page-duration" type="i"><range min="0" max="1500"/><default>300</default></key>
+    <key name="background-open-duration" type="i"><range min="0" max="1500"/><default>220</default></key>
+    <key name="background-close-duration" type="i"><range min="0" max="1500"/><default>180</default></key>
+    <key name="indicator-duration" type="i"><range min="0" max="1500"/><default>150</default></key>
+    <key name="folder-open-duration" type="i"><range min="0" max="1500"/><default>280</default></key>
+    <key name="folder-close-duration" type="i"><range min="0" max="1500"/><default>220</default></key>
+    <key name="search-enabled" type="b"><default>true</default></key>
+    <key name="search-bar-visible" type="b"><default>true</default></key>
+    <key name="type-to-search" type="b"><default>true</default></key>
+    <key name="fuzzy-matching" type="b"><default>true</default></key>
+    <key name="abbreviation-matching" type="b"><default>true</default></key>
+    <key name="keyword-matching" type="b"><default>true</default></key>
+    <key name="description-matching" type="b"><default>true</default></key>
+    <key name="folder-matching" type="b"><default>true</default></key>
+    <key name="search-bar-width" type="i"><range min="160" max="800"/><default>300</default></key>
+    <key name="search-bar-height" type="i"><range min="28" max="64"/><default>36</default></key>
+    <key name="search-bar-opacity" type="d"><range min="0" max="1"/><default>0.12</default></key>
+    <key name="search-bar-radius" type="i"><range min="0" max="36"/><default>18</default></key>
+    <key name="search-animation-duration" type="i"><range min="0" max="600"/><default>120</default></key>
+    <key name="keyboard-shortcut-enabled" type="b"><default>true</default></key>
+    <key name="panel-button-enabled" type="b"><default>true</default></key>
+    <key name="fullscreen-suppression" type="b"><default>true</default></key>
+    <key name="single-super-key-enabled" type="b"><default>false</default></key>
+    <key name="touchpad-gestures-enabled" type="b"><default>false</default></key>
+    <key name="hot-corner-enabled" type="b"><default>false</default></key>
+    <key name="toggle-shortcut" type="as"><default>['&lt;Super&gt;&lt;Alt&gt;space']</default></key>
+    <key name="open-shortcut" type="as"><default>[]</default></key>
+    <key name="close-shortcut" type="as"><default>[]</default></key>
+    <key name="search-shortcut" type="as"><default>[]</default></key>
+    <key name="gesture-threshold" type="d"><range min="0.05" max="1"/><default>0.35</default></key>
+    <key name="hot-corner-delay" type="i"><range min="0" max="5000"/><default>250</default></key>
+    <key name="hot-corner-cooldown" type="i"><range min="0" max="5000"/><default>500</default></key>
+    <key name="gesture-direction" type="s"><choices><choice value="outward"/><choice value="inward"/></choices><default>'outward'</default></key>
+    <key name="hot-corner-position" type="s"><choices><choice value="bottom-left"/><choice value="bottom-right"/><choice value="top-left"/><choice value="top-right"/></choices><default>'bottom-left'</default></key>
+    <key name="panel-button-mode" type="s"><choices><choice value="icon"/><choice value="text"/><choice value="hidden"/></choices><default>'icon'</default></key>
+    <key name="panel-button-position" type="s"><choices><choice value="left"/><choice value="center"/><choice value="right"/></choices><default>'left'</default></key>
+    <key name="monitor-policy" type="s"><choices><choice value="pointer"/><choice value="primary"/><choice value="focused"/></choices><default>'pointer'</default></key>
+    <key name="close-on-launch" type="b"><default>true</default></key>
+    <key name="close-on-empty" type="b"><default>true</default></key>
+    <key name="keyboard-navigation" type="b"><default>true</default></key>
+    <key name="show-labels" type="b"><default>true</default></key>
+    <key name="show-indicators" type="b"><default>true</default></key>
+    <key name="label-shadow" type="b"><default>true</default></key>
+    <key name="hover-highlight" type="b"><default>true</default></key>
+    <key name="selection-highlight" type="b"><default>true</default></key>
+    <key name="focus-highlight" type="b"><default>true</default></key>
+    <key name="wheel-navigation" type="b"><default>true</default></key>
+    <key name="touchpad-navigation" type="b"><default>true</default></key>
+    <key name="folder-border" type="b"><default>true</default></key>
+    <key name="folder-title" type="b"><default>true</default></key>
+    <key name="folder-indicators" type="b"><default>true</default></key>
+    <key name="keep-single-folder" type="b"><default>true</default></key>
+    <key name="search-members" type="b"><default>true</default></key>
+    <key name="highlight-first" type="b"><default>true</default></key>
+    <key name="drag-enabled" type="b"><default>true</default></key>
+    <key name="drag-grouping" type="b"><default>true</default></key>
+    <key name="drag-open" type="b"><default>true</default></key>
+    <key name="drag-edge" type="b"><default>true</default></key>
+    <key name="drag-effects" type="b"><default>true</default></key>
+    <key name="panel-tooltip" type="b"><default>true</default></key>
+    <key name="remember-page" type="b"><default>false</default></key>
+    <key name="custom-grid" type="b"><default>false</default></key>
+    <key name="layout-locked" type="b"><default>false</default></key>
+    <key name="reduced-motion" type="b"><default>false</default></key>
+    <key name="label-size" type="i"><range min="8" max="28"/><default>14</default></key>
+    <key name="label-opacity" type="d"><range min="0" max="1"/><default>1.0</default></key>
+    <key name="dot-size" type="i"><range min="3" max="16"/><default>7</default></key>
+    <key name="dot-active" type="d"><range min="0" max="1"/><default>1.0</default></key>
+    <key name="dot-inactive" type="d"><range min="0" max="1"/><default>0.43</default></key>
+    <key name="dot-spacing" type="i"><range min="0" max="60"/><default>21</default></key>
+    <key name="icon-style" type="s">
+      <choices><choice value="original"/><choice value="frosted"/></choices>
+      <default>'frosted'</default>
+    </key>
+    <key name="icon-size" type="i"><range min="32" max="192"/><default>96</default></key>
+    <key name="grid-columns" type="i"><range min="3" max="15"/><default>7</default></key>
+    <key name="grid-rows" type="i"><range min="2" max="10"/><default>5</default></key>
+    <key name="column-gap" type="i"><range min="0" max="120"/><default>32</default></key>
+    <key name="row-gap" type="i"><range min="0" max="120"/><default>24</default></key>
+    <key name="label-gap" type="i"><range min="0" max="40"/><default>8</default></key>
+    <key name="margin-top" type="i"><range min="0" max="200"/><default>16</default></key>
+    <key name="margin-bottom" type="i"><range min="0" max="200"/><default>12</default></key>
+    <key name="margin-side" type="i"><range min="0" max="300"/><default>48</default></key>
+    <key name="folder-opacity" type="d"><range min="0" max="1"/><default>0.9</default></key>
+    <key name="folder-radius" type="i"><range min="0" max="90"/><default>32</default></key>
+    <key name="folder-border-opacity" type="d"><range min="0" max="1"/><default>0.18</default></key>
+    <key name="folder-width" type="i"><range min="320" max="1500"/><default>920</default></key>
+    <key name="folder-height" type="i"><range min="300" max="1200"/><default>700</default></key>
+    <key name="folder-icon-size" type="i"><range min="32" max="192"/><default>88</default></key>
+    <key name="folder-rows" type="i"><range min="1" max="10"/><default>3</default></key>
+    <key name="folder-columns" type="i"><range min="2" max="12"/><default>4</default></key>
+    <key name="folder-title-size" type="i"><range min="10" max="32"/><default>19</default></key>
+    <key name="folder-dim" type="d"><range min="0" max="1"/><default>0.58</default></key>
+    <key name="search-border-opacity" type="d"><range min="0" max="1"/><default>0.2</default></key>
+    <key name="search-text-size" type="i"><range min="10" max="24"/><default>14</default></key>
+    <key name="drag-threshold" type="i"><range min="2" max="30"/><default>8</default></key>
+    <key name="drag-group-delay" type="i"><range min="100" max="1500"/><default>450</default></key>
+    <key name="drag-open-delay" type="i"><range min="100" max="2000"/><default>650</default></key>
+    <key name="drag-reorder-delay" type="i"><range min="0" max="500"/><default>120</default></key>
+    <key name="drag-exit-delay" type="i"><range min="100" max="1500"/><default>350</default></key>
+    <key name="drag-switch-delay" type="i"><range min="100" max="2000"/><default>500</default></key>
+    <key name="drag-scale" type="d"><range min="1" max="1.4"/><default>1.1</default></key>
+    <key name="drag-shift-duration" type="i"><range min="0" max="600"/><default>180</default></key>
+    <key name="hot-corner-size" type="i"><range min="1" max="32"/><default>4</default></key>
+    <key name="label-weight" type="s"><choices><choice value="normal"/><choice value="bold"/></choices><default>'normal'</default></key>
+    <key name="folder-preview" type="s"><choices><choice value="three"/><choice value="two"/></choices><default>'three'</default></key>
+    <key name="indicator-position" type="s"><choices><choice value="bottom"/><choice value="top"/></choices><default>'bottom'</default></key>
+    <key name="new-apps" type="s"><choices><choice value="end"/><choice value="start"/></choices><default>'end'</default></key>
+    <key name="animation-easing" type="s"><choices><choice value="default"/><choice value="linear"/><choice value="cubic"/><choice value="quart"/><choice value="in-out"/></choices><default>'default'</default></key>
+    <key name="folder-opening" type="s"><choices><choice value="zoom"/><choice value="fade"/></choices><default>'zoom'</default></key>
+    <key name="folder-color" type="s"><default>'#232735'</default></key>
+    <key name="label-color" type="s"><default>'#ffffff'</default></key>
+    <key name="dot-color" type="s"><default>'#ffffff'</default></key>
+    <key name="rearrange-shortcut" type="as"><default>['F6']</default></key>
+  </schema>
+</schemalist>

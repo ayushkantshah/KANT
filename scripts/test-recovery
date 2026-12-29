@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p .dev
+export XDG_CONFIG_HOME=$(mktemp -d "$PWD/.dev/recovery-XXXXXX")
+export GSETTINGS_BACKEND=memory GSETTINGS_SCHEMA_DIR="$XDG_CONFIG_HOME"
+glib-compile-schemas --strict --targetdir="$XDG_CONFIG_HOME" extension/schemas
+gjs -m tests/recovery.js
+export GSETTINGS_BACKEND=keyfile
+gjs -m tests/settings.js write
+gjs -m tests/settings.js verify

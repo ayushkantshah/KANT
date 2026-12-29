@@ -1,0 +1,9 @@
+{
+  "uuid": "kant@local",
+  "name": "KANT",
+  "description": "Open a full-screen app grid from the panel or with Super+Alt+Space. Search installed apps, drag them into folders, and customize icons and background blur. Right-click the panel icon for KANT Preferences.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.kant",
+  "version": 10,
+  "version-name": "1.0.0"
+}

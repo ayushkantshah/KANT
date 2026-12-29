@@ -1,0 +1,32 @@
+#!/bin/bash
+# Parse without running any Shell modules. Compile only into a scratch directory.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p .dev
+glib-compile-schemas --strict --dry-run extension/schemas
+desktop-file-validate data/*.desktop
+find extension tests scripts -name '*.js' -print0 | xargs -0 gjs -c '
+for (const path of ARGV) {
+    const bytes = imports.gi.GLib.file_get_contents(path)[1];
+    Reflect.parse(new TextDecoder().decode(bytes), {target: "module", source: path});
+}
+print("PASS GJS modules", ARGV.length);'
+for file in bin/kant scripts/*; do
+    if [[ -f $file ]] && head -1 "$file" | grep -q '^#!/bin/bash'; then
+        bash -n "$file"
+    fi
+done
+python3 - <<'PY'
+import ast,json,pathlib,xml.etree.ElementTree as ET
+for root in ['scripts','tests','extension','data']:
+    for p in pathlib.Path(root).rglob('*'):
+        if not p.is_file():
+            continue
+        if p.suffix == '.py' or p.name in ('stage', 'pack'):
+            ast.parse(p.read_text(), filename=str(p))
+        if p.suffix in ['.xml','.svg']:
+            ET.parse(p)
+        if p.suffix == '.json':
+            json.loads(p.read_text())
+print('PASS script syntax, schema, metadata, icons and desktop entry')
+PY
