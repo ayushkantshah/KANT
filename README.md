@@ -7,14 +7,16 @@ independent of LaunchOS. The UUID is `kant@local`.
 
 ## Standalone ZIP for GNOME Shell 50
 
-Share the three files in `dist/` together. The [installation guide](docs/INSTALL.txt)
-and SHA-256 checksum go alongside the ZIP. Only the ZIP is passed to
-`gnome-extensions install`. This release targets GNOME Shell 50 and was
-tested on Ubuntu 26.04.1 LTS with GNOME Shell 50.1 on Wayland.
-See [release checks and limitations](docs/testing/zip-install.md).
+Download [KANT-Project.zip](https://github.com/ayushkantshah/KANT/releases/download/v1.0.0/KANT-Project.zip)
+and its [SHA-256 checksum](https://github.com/ayushkantshah/KANT/releases/download/v1.0.0/KANT-Project.zip.sha256)
+from the [1.0.0 release](https://github.com/ayushkantshah/KANT/releases/tag/v1.0.0).
+Keep both files in the same folder. The [installation guide](https://github.com/ayushkantshah/KANT/releases/download/v1.0.0/INSTALL.txt)
+also covers updates and removal. GitHub's automatic source archives are for development.
 
-The distribution file is `dist/kant@local.shell-extension.zip`. It includes
-the panel and preferences icons, the preferences page code and the settings
+KANT targets GNOME Shell 50 and was tested on Ubuntu 26.04.1 LTS with
+GNOME Shell 50.1 on Wayland. See [release checks and limitations](docs/testing/zip-install.md).
+
+The ZIP includes the panel and preferences icons, the preferences page code and the settings
 schema. It runs inside GNOME Shell. The development CLI, the optional
 desktop entry for pinning to a Dock, test scripts and personal settings
 are excluded. The panel icon, shortcuts, launcher and preferences work
@@ -24,12 +26,17 @@ independently of the desktop entry.
 
 These commands install into the current user's profile. For development
 use the isolated tests below instead. Check for GNOME Shell 50 first.
-In the directory containing the downloaded ZIP and checksum run
+Run these commands in the download folder.
 
 ```sh
 gnome-shell --version
-sha256sum -c kant@local.shell-extension.zip.sha256
-gnome-extensions install ./kant@local.shell-extension.zip
+sha256sum -c KANT-Project.zip.sha256
+```
+
+If the Shell version is 50 and the checksum reports `OK`, install the ZIP.
+
+```sh
+gnome-extensions install ./KANT-Project.zip
 ```
 
 Start a fresh GNOME session so Shell discovers the new extension.
@@ -43,7 +50,7 @@ hide names beneath app and folder icons. The open folder title has its
 own setting under Layout.
 
 For an update, export any settings and layouts you want to back up from
-**Data**, then use `gnome-extensions install --force ./kant@local.shell-extension.zip`
+**Data**, then use `gnome-extensions install --force ./KANT-Project.zip`
 and start a fresh session. To remove KANT run
 `gnome-extensions disable kant@local` followed by
 `gnome-extensions uninstall kant@local`. User settings and layouts may
@@ -62,7 +69,9 @@ For a manual preview, run `./scripts/foreground --zip`. This installs the
 ZIP into a disposable Devkit profile and leaves it open until you close
 the window. It runs without the automated probe.
 
-The build regenerates the ZIP and its SHA-256 checksum. Run one test at a
+Local builds use the extension UUID for the ZIP filename and generate a
+matching checksum and guide in `dist/`. Use the filenames in that guide
+when installing a local build. Run one test at a
 time. The default uses a headless Shell, while `--visible` opens one
 temporary Mutter Devkit window. Let the virtual pointer finish its checks.
 Both modes install the ZIP with GNOME's installer in an empty private
